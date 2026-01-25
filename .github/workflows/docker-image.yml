@@ -11,6 +11,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Приводим имя пользователя из GH к нижнему регистру
+        run: |
+          echo "REPO_OWNER=$(echo ${{ github.repository_owner }} | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+
       - name: Копируем код в рабочую директорию
         uses: actions/checkout@v5
 
@@ -29,14 +33,21 @@ jobs:
         with:
           context: ./backend
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/film-backend:latest
+          tags: ghcr.io/${{ env.REPO_OWNER }}/film-backend:latest
 
       - name: Сборка и отправка образа фронта в ghcr.io
         uses: docker/build-push-action@v6
         with:
           context: ./frontend
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/film-frontend:latest
+          tags: ghcr.io/${{ env.REPO_OWNER }}/film-frontend:latest
+
+      - name: Сборка и отправка образа nginx c настройками в ghcr.io
+        uses: docker/build-push-action@v6
+        with:
+          context: ./nginx
+          push: true
+          tags: ghcr.io/${{ env.REPO_OWNER }}/film-nginx:latest
 
 
 
