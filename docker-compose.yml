@@ -8,18 +8,22 @@ services:
       - ./certbot/conf/:/etc/letsencrypt/:rw
 
   nginx:
-    image: nginx:latest
-    ports:
-      - "80:80"
-      - "443:443"
-    networks:
-      - afisha_nw
-    restart: always
+    image: ghcr.io/baziba/film-ngnix:latest
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
     volumes:
-      - ./nginx.prod.conf:/etc/nginx/nginx.conf:ro
       - frontend:/var/www/frontend:ro
       - ./certbot/www/:/var/www/certbot/:ro
       - ./certbot/conf/:/etc/letsencrypt/:ro
+    networks:
+      - afisha_nw
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - frontend
+    restart: always
 
   postgres:
     image: postgres:16
