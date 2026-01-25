@@ -41,7 +41,7 @@ services:
 
   nginx:
     container_name: nginx
-    image: ghcr.io/baziba/film-ngnix:latest
+    image: ghcr.io/baziba/film-nginx:latest
     build:
       context: ./nginx
       dockerfile: Dockerfile
