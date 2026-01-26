@@ -48,6 +48,7 @@ services:
       - frontend:/var/www/frontend:ro
       - ./certbot/www/:/var/www/certbot/:ro
       - ./certbot/conf/:/etc/letsencrypt/:ro
+      - ./certs:/etc/nginx/certs:ro
     networks:
       - afisha_nw
     ports:
