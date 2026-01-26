@@ -1,0 +1,97 @@
+services:
+  #  certbot:
+  #    image: certbot/certbot:latest
+  #    networks:
+  #      - afisha_nw
+  #    volumes:
+  #      - ./certbot/www/:/var/www/certbot/:rw
+  #      - ./certbot/conf/:/etc/letsencrypt/:rw
+
+  #  nginx:
+  #    image: nginx:latest
+  #    ports:
+  #      - "80:80"
+  #      - "443:443"
+  #    networks:
+  #      - afisha_nw
+  #    restart: always
+  #    volumes:
+  #      - ./nginx.prod.conf:/etc/nginx/nginx.conf:ro
+  #      - frontend:/var/www/frontend:ro
+  #      - ./certbot/www/:/var/www/certbot/:ro
+  #      - ./certbot/conf/:/etc/letsencrypt/:ro
+
+  nginx:
+    image: nginx:alpine
+    container_name: nginx
+    volumes:
+      - ./nginx.prod.conf:/etc/nginx/nginx.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+      - frontend:/var/www/frontend:ro
+    networks:
+      - afisha_nw
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - frontend
+
+  postgres:
+    image: postgres:16
+    env_file:
+      - ./.env
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks:
+      - afisha_nw
+    restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4
+    ports:
+      - "8080:80"
+    env_file:
+      - ./.env
+    volumes:
+      - pgadmin:/var/lib/pgadmin
+    depends_on:
+      - postgres
+    networks:
+      - afisha_nw
+    restart: unless-stopped
+
+  backend:
+    #    image: ghcr.io/baziba/film-backend:latest
+    env_file:
+      - ./.env
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres
+    networks:
+      - afisha_nw
+    restart: on-failure
+
+  frontend:
+    image: ghcr.io/baziba/film-frontend:latest
+    env_file:
+      - ./.env
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    volumes:
+      - frontend:/app/dist
+    networks:
+      - afisha_nw
+    restart: unless-stopped
+
+volumes:
+  database:
+  pgadmin:
+  frontend:
+
+networks:
+  afisha_nw:

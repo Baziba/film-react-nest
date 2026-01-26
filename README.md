@@ -1,5 +1,7 @@
 # FILM!
 
+Сыылка на приложение [baziba.students.nomorepartiessbs.ru](baziba.students.nomorepartiessbs.ru)
+
 ## Установка
 
 ### MongoDB
