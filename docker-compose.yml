@@ -28,7 +28,6 @@ services:
       - frontend:/app/dist
     networks:
       - afisha_nw
-    restart: unless-stopped
 
   certbot:
     container_name: certbot
@@ -56,6 +55,7 @@ services:
       - "443:443"
     depends_on:
       - frontend
+      - backend
     restart: always
 
   postgres:
